@@ -1,0 +1,117 @@
+# Huurbaken — Next.js + Supabase
+
+Bilingual (Dutch / English) lead-generation website for **Huurbaken**, a fictional
+company that buys rented homes and buildings directly from owners. Built by
+Md Sabuj Mia for the Marstark Senior Web Developer — AI-Native Builder
+24-hour build challenge.
+
+**Primary goal:** property owners leave their details so Huurbaken can contact them.
+Both forms (hero callback + full valuation form) POST to a Next.js API route
+that validates the lead and stores it in **Supabase Postgres**.
+
+## Stack
+
+- **Next.js 15** (App Router) + **React 19** + **TypeScript**
+- **Supabase** (`@supabase/supabase-js`, service-role key, server-only) for lead storage
+- Hand-written CSS design system (`app/globals.css`) — no UI framework,
+  Fraunces (display) + Inter (body) via Google Fonts
+- Photos: Unsplash free stock (stable `images.unsplash.com` URLs, lazy-loaded)
+- Deploys on **Vercel** (free Hobby plan is enough; Supabase free plan too)
+
+## What's inside
+
+- Editorial hero with arched imagery, trust stats, city marquee, callback lead form
+- How it works (4 steps), owner benefits, property types with photo cards
+- Interactive valuation calculator — rent slider + input, animated indication, ±10% range
+  (annual rent × 20, adjusted for location and condition)
+- Process timeline (4–8 weeks), fictional testimonials, FAQ accordion (one open at a time)
+- Full lead form: name, email, phone, property type, city, monthly rent,
+  tenants/units, message — client + server validation, inline errors, success states
+- **NL / EN language switch** — all 153 strings in `lib/i18n.ts`, including
+  placeholders, image alt text and page title; choice remembered in `localStorage`
+- Motion with restraint: reveal-on-scroll, sticky glass header, scroll progress,
+  back-to-top — disabled under `prefers-reduced-motion`
+- Responsive 360px–1440px, accessible (skip link, focus rings, `aria-pressed`
+  language toggle, live calculator region), SEO metadata + Open Graph +
+  `RealEstateAgent` JSON-LD schema
+- Original brand identity in `/brand` (logo, favicon, colours, fonts)
+
+## Backend — how leads are stored
+
+```
+Browser form ──POST /api/leads──▶ Next.js route handler (app/api/leads/route.ts)
+                                     │ validates fields
+                                     ▼
+                                  Supabase table `leads` (supabase/schema.sql)
+                                  RLS on, no public policies — service role only
+```
+
+- `GET /api/leads` returns `{ ok: true, storage: "supabase" | "demo" }`
+  so you can verify configuration without exposing anything.
+- **Demo mode:** if the env vars below are missing, the API still returns
+  success with `{ ok: true, demo: true }` and logs the lead server-side.
+  The site therefore works before keys are added — but leads are **not**
+  stored until Supabase is connected.
+
+## Run locally
+
+```bash
+npm install
+cp .env.example .env.local   # fill in the two values (optional for demo mode)
+npm run dev                  # http://localhost:3000
+npm run build                # production build check
+```
+
+## Supabase setup (free, ~5 minutes)
+
+1. Go to [supabase.com](https://supabase.com) → sign in (GitHub or email) →
+   **New project**, name it `huurbaken`, choose a strong database password
+   (save it in your password manager), region: EU (e.g. Frankfurt).
+2. Wait for the project to finish provisioning.
+3. Open **SQL Editor → New query**, paste the whole of
+   [`supabase/schema.sql`](supabase/schema.sql), click **Run**.
+   This creates the `leads` table with indexes and row-level security.
+4. Open **Project Settings → API** and copy:
+   - **Project URL** → `NEXT_PUBLIC_SUPABASE_URL`
+   - **service_role key** (under "Project API keys", click Reveal) →
+     `SUPABASE_SERVICE_ROLE_KEY` — this is a secret, never commit it,
+     never put it in chat, never expose it to the browser.
+5. In **Vercel → your project → Settings → Environment Variables**, add both
+   variables for **Production** (and Preview), then **redeploy**.
+6. Verify: open `https://your-site.vercel.app/api/leads` — it should say
+   `"storage":"supabase"`. Submit a test lead and check
+   **Supabase → Table Editor → leads** for the row.
+
+## Deploy on Vercel
+
+1. Push this folder to a GitHub repository.
+2. Vercel → **Add New → Project** → import the repo.
+   Framework preset: **Next.js** (auto-detected), root directory: `./`,
+   build command / output: defaults. No extra config needed.
+3. Add the two Supabase env vars (above) and deploy.
+4. Submit the live HTTPS URL + GitHub repo URL.
+
+## Brand
+
+- Logo: `brand/logo.svg` · Favicon: `brand/favicon.svg`
+  (also `public/logo.svg` / `public/favicon.svg`)
+- Colours: Deep Forest `#1B3A2F`, Ink `#14201C`, Copper Beacon `#D9A441`,
+  Cream `#F7F3EC`, Sage Mist `#DCE8DF`, Stone Line `#E3DCCB`
+- Fonts: **Fraunces** (display serif) + **Inter** (body/UI), Google Fonts
+- Full details: [`brand/brand.md`](brand/brand.md)
+
+## What Sabuj needs to provide / do on his Mac
+
+Nothing is needed to view or deploy the site in demo mode. To store real leads:
+
+1. Create the free Supabase project and run `supabase/schema.sql` (steps above).
+2. Copy the Project URL + service_role key into **Vercel env vars**
+   (`NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`) — not into chat/code.
+3. Create/select the GitHub repository so the code can be pushed.
+4. Redeploy on Vercel and verify `GET /api/leads` says `"storage":"supabase"`.
+
+## Notes
+
+- Test data only; Huurbaken is fictional. Contact details are placeholders
+  (`hello@huurbaken.example`, `+31 (0)10 123 4567`).
+- The calculator is an indication, not an offer — stated on the page.
