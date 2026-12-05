@@ -244,19 +244,19 @@ export default function HomePage({ lang }: { lang: Lang }) {
 
   const types = [
     {
-      img: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80",
+      img: "https://images.unsplash.com/photo-1605146769289-440113cc3d00?auto=format&fit=crop&w=900&q=80",
       alt: "alt_t1", h: "t1h", p: "t1p", tag: "t1tag",
     },
     {
-      img: "https://images.unsplash.com/photo-1515263487990-61b07816b324?auto=format&fit=crop&w=900&q=80",
+      img: "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=900&q=80",
       alt: "alt_t2", h: "t2h", p: "t2p", tag: null,
     },
     {
-      img: "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=900&q=80",
+      img: "https://images.unsplash.com/photo-1581858726788-75bc0f6a952d?auto=format&fit=crop&w=900&q=80",
       alt: "alt_t3", h: "t3h", p: "t3p", tag: null,
     },
     {
-      img: "https://images.unsplash.com/photo-1449824913935-59a10b8d2000?auto=format&fit=crop&w=900&q=80",
+      img: "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=900&q=80",
       alt: "alt_t4", h: "t4h", p: "t4p", tag: null,
     },
   ] as const;
@@ -398,7 +398,7 @@ export default function HomePage({ lang }: { lang: Lang }) {
         {/* ============ CALLBACK (separate from hero) ============ */}
         <section className="section callback-section" id="callback">
           <div className="container callback-grid">
-            <div className="reveal">
+            <div className="reveal sticky-intro">
               <p className="eyebrow">{t("mini_time")}</p>
               <h2>{t("mini_h")}</h2>
               <p className="sec-lead">{t("mini_p")}</p>
@@ -472,7 +472,7 @@ export default function HomePage({ lang }: { lang: Lang }) {
         {/* ============ BENEFITS ============ */}
         <section className="section band">
           <div className="container split">
-            <div className="reveal">
+            <div className="reveal ben-copy">
               <p className="eyebrow">{t("ben_eyebrow")}</p>
               <h2 dangerouslySetInnerHTML={html("ben_h")} />
               <p className="lead">{t("ben_p")}</p>
@@ -608,8 +608,8 @@ export default function HomePage({ lang }: { lang: Lang }) {
 
         {/* ============ CALCULATOR ============ */}
         <section className="section calc-section" id="calc">
-          <div className="container split">
-            <div className="reveal">
+          <div className="container split calc-grid">
+            <div className="reveal calc-copy">
               <p className="eyebrow eyebrow-light">{t("calc_eyebrow")}</p>
               <h2 dangerouslySetInnerHTML={html("calc_h")} />
               <p className="lead">{t("calc_p")}</p>
@@ -732,13 +732,18 @@ export default function HomePage({ lang }: { lang: Lang }) {
               <p className="sec-lead">{t("ex_p")}</p>
             </div>
             <div className="grid3">
-              {[["ex1t", "ex1d"], ["ex2t", "ex2d"], ["ex3t", "ex3d"]].map(([h, d]) => (
+              {([
+                ["home", "ex1t", "ex1d", "ex1o"],
+                ["building", "ex2t", "ex2d", "ex2o"],
+                ["key", "ex3t", "ex3d", "ex3o"],
+              ] as [IconName, string, string, string][]).map(([icon, h, d, o]) => (
                 <article className="example-card reveal" key={h}>
                   <span className="ben-icon" aria-hidden="true">
-                    <Icon name="home" size={24} />
+                    <Icon name={icon} size={24} />
                   </span>
                   <h3>{t(h)}</h3>
                   <p>{t(d)}</p>
+                  <p className="example-outcome">{t(o)}</p>
                 </article>
               ))}
             </div>
@@ -825,7 +830,7 @@ export default function HomePage({ lang }: { lang: Lang }) {
         {/* ============ LEAD ============ */}
         <section className="section lead-section" id="lead">
           <div className="container split">
-            <div className="reveal">
+            <div className="reveal sticky-intro">
               <p className="eyebrow">{t("lead_eyebrow")}</p>
               <h2 dangerouslySetInnerHTML={html("lead_h")} />
               <p className="lead">{t("lead_p")}</p>
@@ -888,7 +893,7 @@ export default function HomePage({ lang }: { lang: Lang }) {
                     type="number"
                     min={0}
                     step={50}
-                    placeholder="1200"
+                    placeholder={t("ph_rent")}
                     inputMode="numeric"
                     value={leadRent}
                     onChange={(e) => setLeadRent(e.target.value)}
@@ -969,7 +974,9 @@ export default function HomePage({ lang }: { lang: Lang }) {
             <div>
               <strong className="foot-h">{t("foot_area")}</strong>
               <p>{t("foot_area_p")}</p>
-              <strong className="foot-h foot-h-legal">{t("foot_legal")}</strong>
+            </div>
+            <div>
+              <strong className="foot-h">{t("foot_legal")}</strong>
               <p>
                 <a href="#faq">{t("foot_privacy")}</a>
                 <br />
