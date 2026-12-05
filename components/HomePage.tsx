@@ -54,7 +54,7 @@ export default function HomePage({ lang }: { lang: Lang }) {
   const [units, setUnits] = useState(1);
   const [cityFactor, setCityFactor] = useState(1);
   const [condFactor, setCondFactor] = useState(1);
-  const [shown, setShown] = useState(0);
+  const [shown, setShown] = useState(1200 * 12 * 20);
 
   // lead-form fields pre-filled from the calculator
   const [leadRent, setLeadRent] = useState("");
@@ -123,7 +123,7 @@ export default function HomePage({ lang }: { lang: Lang }) {
 
   /* calculator: annual rent x 20 x location x condition, animated */
   const target = Math.max(0, rent) * 12 * 20 * cityFactor * condFactor;
-  const shownRef = useRef(0);
+  const shownRef = useRef(1200 * 12 * 20);
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce) {
@@ -244,7 +244,7 @@ export default function HomePage({ lang }: { lang: Lang }) {
 
   const types = [
     {
-      img: "https://images.unsplash.com/photo-1568605114967-8130f3a36994?auto=format&fit=crop&w=900&q=80",
+      img: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80",
       alt: "alt_t1", h: "t1h", p: "t1p", tag: "t1tag",
     },
     {
@@ -252,11 +252,11 @@ export default function HomePage({ lang }: { lang: Lang }) {
       alt: "alt_t2", h: "t2h", p: "t2p", tag: null,
     },
     {
-      img: "https://images.unsplash.com/photo-1581858726788-75bc0f6a952d?auto=format&fit=crop&w=900&q=80",
+      img: "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=900&q=80",
       alt: "alt_t3", h: "t3h", p: "t3p", tag: null,
     },
     {
-      img: "https://images.unsplash.com/photo-1467269204594-9661b134dd2b?auto=format&fit=crop&w=900&q=80",
+      img: "https://images.unsplash.com/photo-1449824913935-59a10b8d2000?auto=format&fit=crop&w=900&q=80",
       alt: "alt_t4", h: "t4h", p: "t4p", tag: null,
     },
   ] as const;

@@ -173,9 +173,9 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--forest);
 
 /* city strip — quiet, static, aligned to the container */
 .cities{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:rgba(255,255,255,.5)}
-.cities-track{display:flex;flex-wrap:wrap;gap:.6rem 2rem;justify-content:center;
+.cities-track{display:flex;flex-wrap:nowrap;gap:.6rem 1.6rem;justify-content:center;overflow:hidden;white-space:nowrap;
   padding-block:.9rem;font-family:Fraunces,Georgia,serif;font-size:var(--fs-body);color:var(--muted)}
-.city{display:inline-flex;align-items:center;gap:2rem}
+.city{display:inline-flex;align-items:center;gap:1.6rem}
 .city-dot{width:5px;height:5px;border-radius:50%;background:var(--copper);flex:none;order:2}
 .city:last-child .city-dot{display:none}
 
@@ -248,7 +248,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--forest);
   font-size:var(--fs-caption);font-weight:700;letter-spacing:.05em;text-transform:uppercase;
   padding:.36rem .75rem;border-radius:999px}
 .type-body{padding:1.4rem 1.5rem 1.5rem;display:flex;flex-direction:column;flex:1}
-.type-body h3{font-size:1.25rem;overflow-wrap:break-word;hyphens:auto}
+.type-body h3{font-size:1.18rem;overflow-wrap:normal;hyphens:none;white-space:nowrap}
 .type-body p{color:var(--body);margin:0 0 1.1rem;flex:1;font-size:var(--fs-small)}
 .type-link{font-weight:700;color:var(--forest);text-decoration:none;display:inline-flex;
   gap:.45rem;align-items:center;min-height:44px}

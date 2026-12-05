@@ -142,7 +142,7 @@ export const dict: Record<Lang, Record<string, string>> = {
   "how_h": "In vier rustige stappen van aanvraag naar <em>overdracht</em>",
   "ben_h": "Verkopen zonder uw huurders — of uzelf — <em>in de kou</em>",
   "types_h": "Van één verhuurde woning tot <em>een heel gebouw</em>",
-  "calc_h": "Wat zou uw pand <em>ongeveer waard</em> zijn?",
+  "calc_h": "Wat zou uw pand <em>ongeveer waard</em>&nbsp;zijn?",
   "tl_h": "Van vandaag tot overdracht, meestal binnen <em>4–8 weken</em>",
   "test_h": "Rustig verkocht, <em>huurders tevreden</em>",
   "faq_h": "Veelgestelde <em>vragen</em>",
