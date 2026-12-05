@@ -102,7 +102,7 @@ export function jsonLd(lang: Lang) {
         name: "Huurbaken",
         url: `${SITE_URL}/${lang}`,
         logo: `${SITE_URL}/logo.svg`,
-        email: "hello@huurbaken.example",
+        email: "info@huurbaken.example",
         telephone: "+31-10-123-4567",
         areaServed: ["NL"],
         knowsLanguage: ["nl", "en"],

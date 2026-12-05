@@ -42,8 +42,6 @@ const LOGO_MARK = (dark: boolean) => (
 
 export default function HomePage({ lang }: { lang: Lang }) {
   const [scrolled, setScrolled] = useState(false);
-  const [showSticky, setShowSticky] = useState(false);
-  const [leadInView, setLeadInView] = useState(false);
 
   // hero mini valuation
   const [heroRent, setHeroRent] = useState(1200);
@@ -56,37 +54,16 @@ export default function HomePage({ lang }: { lang: Lang }) {
   const t = useCallback((key: string) => dict[lang][key] ?? key, [lang]);
   const html = useCallback((key: string) => ({ __html: t(key) }), [t]);
 
-  /* header shadow + sticky mobile CTA visibility */
+  /* header background after scroll */
   useEffect(() => {
     const onScroll = () => {
       setScrolled(window.scrollY > 24);
-      setShowSticky(window.scrollY > 640);
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  /* hide sticky CTA while the lead form / footer is on screen */
-  useEffect(() => {
-    const targets = ["lead", "footer"]
-      .map((id) => document.getElementById(id))
-      .filter(Boolean) as HTMLElement[];
-    if (!("IntersectionObserver" in window) || targets.length === 0) return;
-    const visible = new Set<string>();
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((e) => {
-          if (e.isIntersecting) visible.add(e.target.id);
-          else visible.delete(e.target.id);
-        });
-        setLeadInView(visible.size > 0);
-      },
-      { threshold: 0.08 },
-    );
-    targets.forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, []);
 
   /* reveal on scroll */
   useEffect(() => {
@@ -290,7 +267,6 @@ export default function HomePage({ lang }: { lang: Lang }) {
 
   return (
     <>
-      <a className="skip" href="#main">{t("skip")}</a>
 
       <header className={`header${scrolled ? " scrolled" : ""}`} id="header">
         <div className="container header-inner">
@@ -435,6 +411,12 @@ export default function HomePage({ lang }: { lang: Lang }) {
                   </li>
                 ))}
               </ul>
+              <div className="callback-direct">
+                <strong>{t("mini_direct_h")}</strong>
+                <a href="mailto:info@huurbaken.example">info@huurbaken.example</a>
+                <a href="tel:+31101234567">+31 (0)10 123 4567</a>
+                <p>{t("mini_direct_p")}</p>
+              </div>
             </div>
               <form
                 className="card lead-mini"
@@ -749,7 +731,7 @@ export default function HomePage({ lang }: { lang: Lang }) {
               </a>
               <div className="faq-contact">
                 <span>{t("lead_or")}</span>
-                <a href="mailto:hello@huurbaken.example">hello@huurbaken.example</a>
+                <a href="mailto:info@huurbaken.example">info@huurbaken.example</a>
                 <a href="tel:+31101234567">+31 (0)10 123 4567</a>
               </div>
             </div>
@@ -806,7 +788,7 @@ export default function HomePage({ lang }: { lang: Lang }) {
               </ul>
               <div className="lead-contact">
                 <span>{t("lead_or")}</span>
-                <a href="mailto:hello@huurbaken.example">hello@huurbaken.example</a>
+                <a href="mailto:info@huurbaken.example">info@huurbaken.example</a>
                 <a href="tel:+31101234567">+31 (0)10 123 4567</a>
               </div>
             </div>
@@ -933,7 +915,7 @@ export default function HomePage({ lang }: { lang: Lang }) {
             <div>
               <strong className="foot-h">{t("foot_contact")}</strong>
               <p>
-                <a href="mailto:hello@huurbaken.example">hello@huurbaken.example</a>
+                <a href="mailto:info@huurbaken.example">info@huurbaken.example</a>
                 <br />
                 <a href="tel:+31101234567">+31 (0)10 123 4567</a>
               </p>
@@ -969,25 +951,6 @@ export default function HomePage({ lang }: { lang: Lang }) {
           </p>
         </div>
       </footer>
-
-      {/* sticky mobile CTA — hidden while lead form/footer is visible */}
-      <div
-        className={`sticky-cta${showSticky && !leadInView ? " show" : ""}`}
-        aria-hidden={!(showSticky && !leadInView)}
-      >
-        <a className="btn btn-copper" href="#lead" tabIndex={showSticky && !leadInView ? 0 : -1}>
-          <span>{t("sticky_cta")}</span>
-          <Icon name="arrow-right" size={18} />
-        </a>
-        <a
-          className="sticky-call"
-          href="tel:+31101234567"
-          aria-label={t("call_us")}
-          tabIndex={showSticky && !leadInView ? 0 : -1}
-        >
-          <Icon name="phone" size={20} />
-        </a>
-      </div>
     </>
   );
 }

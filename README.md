@@ -21,13 +21,12 @@ that validates the lead and stores it in **Supabase Postgres**.
 ## What's inside
 
 - Professional hero (two-tone headline, full-height image, trust bar),
-  city strip, callback lead form as its own section after the hero
+  callback lead form as its own section after the hero
 - How it works (4 steps), owner benefits, an honest "suitable / not suitable"
   section, tenant reassurance, property types with photo cards
-- Interactive valuation calculator — rent slider + input, animated ±10% range
-  with stated assumptions (annual rent × 20, adjusted for location and
-  condition); its CTA pre-fills rent/units in the lead form
-- Process timeline (4–8 weeks), fictional testimonials, FAQ accordion (one open at a time)
+- Hero valuation card — rent slider, ±10% indicative range
+  (annual rent × 20), CTA to the callback form
+- Fictional testimonials, FAQ accordion
 - Full lead form: name, email, phone, property type, city, monthly rent,
   tenants/units, message — client + server validation, inline errors, success states
 - **NL / EN as real routes** — `/nl` and `/en` (root `/` redirects to `/nl`),
@@ -131,5 +130,5 @@ Nothing is needed to view or deploy the site in demo mode. To store real leads:
 ## Notes
 
 - Test data only; Huurbaken is fictional. Contact details are placeholders
-  (`hello@huurbaken.example`, `+31 (0)10 123 4567`).
+  (`info@huurbaken.example`, `+31 (0)10 123 4567`).
 - The calculator is an indication, not an offer — stated on the page.
