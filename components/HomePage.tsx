@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { dict, type Lang } from "@/lib/i18n";
 import { Icon, Stars, type IconName } from "@/components/icons";
 
@@ -15,6 +15,7 @@ import { Icon, Stars, type IconName } from "@/components/icons";
  */
 
 type FormState = "idle" | "sending" | "success" | "error";
+type FieldErrors = Partial<Record<string, string>>;
 
 const LOGO_MARK = (dark: boolean) => (
   <svg viewBox="0 0 96 96" aria-hidden="true">
@@ -44,19 +45,13 @@ export default function HomePage({ lang }: { lang: Lang }) {
   const [showSticky, setShowSticky] = useState(false);
   const [leadInView, setLeadInView] = useState(false);
 
-  // calculator
-  const [rent, setRent] = useState(1200);
-  const [units, setUnits] = useState(1);
-  const [cityFactor, setCityFactor] = useState(1);
-  const [condFactor, setCondFactor] = useState(1);
-  const [shown, setShown] = useState(1200 * 12 * 20);
-
-  // lead-form fields pre-filled from the calculator
-  const [leadRent, setLeadRent] = useState("");
-  const [leadUnits, setLeadUnits] = useState("");
+  // hero mini valuation
+  const [heroRent, setHeroRent] = useState(1200);
 
   const [miniState, setMiniState] = useState<FormState>("idle");
   const [leadState, setLeadState] = useState<FormState>("idle");
+  const [miniErrors, setMiniErrors] = useState<FieldErrors>({});
+  const [leadErrors, setLeadErrors] = useState<FieldErrors>({});
 
   const t = useCallback((key: string) => dict[lang][key] ?? key, [lang]);
   const html = useCallback((key: string) => ({ __html: t(key) }), [t]);
@@ -116,55 +111,71 @@ export default function HomePage({ lang }: { lang: Lang }) {
     return () => io.disconnect();
   }, []);
 
-  /* calculator: annual rent x 20 x location x condition, animated */
-  const target = Math.max(0, rent) * 12 * 20 * cityFactor * condFactor;
-  const shownRef = useRef(1200 * 12 * 20);
-  useEffect(() => {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) {
-      shownRef.current = target;
-      setShown(target);
-      return;
+  /* hero mini valuation: annual rent x 20, range ±10%, rounded to €1,000 */
+  const heroMoney = (n: number) =>
+    `€${n.toLocaleString(lang === "en" ? "en-GB" : "nl-NL")}`;
+  const heroMidpoint = heroRent * 12 * 20;
+  const heroLow = Math.round((heroMidpoint * 0.9) / 1000) * 1000;
+  const heroHigh = Math.round((heroMidpoint * 1.1) / 1000) * 1000;
+  const heroFillPct = ((heroRent - 500) / (5000 - 500)) * 100;
+
+  /* inline validation: returns an i18n error key, or null when valid */
+  function validateField(name: string, value: string): string | null {
+    const v = value.trim();
+    if (["name", "phone", "email", "city", "type"].includes(name) && !v) {
+      return "err_required";
     }
-    const from = shownRef.current;
-    const start = performance.now();
-    const dur = 550;
-    let raf = 0;
-    const tick = (now: number) => {
-      const p = Math.min(1, (now - start) / dur);
-      const eased = 1 - Math.pow(1 - p, 3);
-      shownRef.current = from + (target - from) * eased;
-      setShown(shownRef.current);
-      if (p < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [target]);
-
-  const fmt = (n: number) =>
-    "€ " +
-    (Math.round(n / 1000) * 1000).toLocaleString(
-      lang === "en" ? "en-GB" : "nl-NL",
-    );
-  const fillPct = Math.min(100, Math.max(0, ((rent - 300) / (10000 - 300)) * 100));
-
-  /* calculator CTA: pre-fill the lead form, then the #lead anchor scrolls */
-  function prefillFromCalculator() {
-    setLeadRent(rent > 0 ? String(rent) : "");
-    setLeadUnits(
-      units > 0
-        ? lang === "en"
-          ? `${units} unit${units === 1 ? "" : "s"}`
-          : `${units} unit${units === 1 ? "" : "s"}`
-        : "",
-    );
+    if (name === "email" && v && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) {
+      return "err_email";
+    }
+    if (name === "phone" && v) {
+      const digits = v.replace(/\D/g, "");
+      if (!/^[+()\-.\s\d]+$/.test(v) || digits.length < 8 || digits.length > 15) {
+        return "err_phone";
+      }
+    }
+    return null;
   }
+
+  function fieldBlur(
+    e: React.FocusEvent<HTMLInputElement | HTMLSelectElement>,
+    setErrors: React.Dispatch<React.SetStateAction<FieldErrors>>,
+  ) {
+    const { name, value } = e.currentTarget;
+    const err = validateField(name, value);
+    setErrors((prev) => ({ ...prev, [name]: err ?? undefined }));
+  }
+
+  function fieldChange(
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
+    errors: FieldErrors,
+    setErrors: React.Dispatch<React.SetStateAction<FieldErrors>>,
+  ) {
+    const { name, value } = e.currentTarget;
+    if (!errors[name]) return;
+    const err = validateField(name, value);
+    setErrors((prev) => ({ ...prev, [name]: err ?? undefined }));
+  }
+
+  const fieldError = (id: string, errors: FieldErrors, name: string) =>
+    errors[name] ? (
+      <span className="field-error" id={id} role="alert">
+        {t(errors[name] as string)}
+      </span>
+    ) : null;
+
+  const reqMark = (
+    <span className="req" aria-hidden="true">
+      {" *"}
+    </span>
+  );
 
   /* forms -> POST /api/leads */
   async function submitLead(
     e: React.FormEvent<HTMLFormElement>,
     source: "mini_form" | "lead_form",
     setState: (s: FormState) => void,
+    setErrors: React.Dispatch<React.SetStateAction<FieldErrors>>,
   ) {
     e.preventDefault();
     const form = e.currentTarget;
@@ -184,18 +195,22 @@ export default function HomePage({ lang }: { lang: Lang }) {
       source,
     };
 
-    const emailOk =
-      !payload.email || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email);
-    const valid =
-      payload.name && payload.phone && payload.city && emailOk &&
-      (source === "mini_form" || payload.email);
-
-    if (!valid) {
-      setState("error");
-      const bad = (["name", "phone", "email", "city"] as const)
-        .map((k) => form.elements.namedItem(k) as HTMLInputElement | null)
-        .find((el) => el && !el.value.trim());
-      bad?.focus();
+    const requiredFields =
+      source === "mini_form"
+        ? ["name", "phone", "city"]
+        : ["name", "phone", "email", "type", "city"];
+    const errors: FieldErrors = {};
+    for (const k of requiredFields) {
+      const err = validateField(k, get(k));
+      if (err) errors[k] = err;
+    }
+    setErrors(errors);
+    if (Object.keys(errors).length > 0) {
+      const first = requiredFields.find((k) => errors[k]);
+      const el = first
+        ? (form.elements.namedItem(first) as HTMLElement | null)
+        : null;
+      el?.focus();
       return;
     }
 
@@ -212,10 +227,7 @@ export default function HomePage({ lang }: { lang: Lang }) {
       };
       if (!res.ok || !json.ok) throw new Error("lead failed");
       form.reset();
-      if (source === "lead_form") {
-        setLeadRent("");
-        setLeadUnits("");
-      }
+      setErrors({});
       setState("success");
     } catch {
       setState("error");
@@ -239,7 +251,7 @@ export default function HomePage({ lang }: { lang: Lang }) {
 
   const types = [
     {
-      img: "https://images.unsplash.com/photo-1605146769289-440113cc3d00?auto=format&fit=crop&w=900&q=80",
+      img: "https://images.unsplash.com/photo-1534351590666-13e3e96b5017?auto=format&fit=crop&w=900&q=80",
       alt: "alt_t1", h: "t1h", p: "t1p", tag: "t1tag",
     },
     {
@@ -247,18 +259,13 @@ export default function HomePage({ lang }: { lang: Lang }) {
       alt: "alt_t2", h: "t2h", p: "t2p", tag: null,
     },
     {
-      img: "https://images.unsplash.com/photo-1581858726788-75bc0f6a952d?auto=format&fit=crop&w=900&q=80",
+      img: "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=900&q=80",
       alt: "alt_t3", h: "t3h", p: "t3p", tag: null,
     },
     {
-      img: "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=900&q=80",
+      img: "https://images.unsplash.com/photo-1467269204594-9661b134dd2b?auto=format&fit=crop&w=900&q=80",
       alt: "alt_t4", h: "t4h", p: "t4p", tag: null,
     },
-  ] as const;
-
-  const timeline = [
-    ["tl1d", "tl1"], ["tl2d", "tl2"], ["tl3d", "tl3"],
-    ["tl4d", "tl4"], ["tl5d", "tl5"],
   ] as const;
 
   const tenantPoints: [IconName, string, string][] = [
@@ -274,6 +281,8 @@ export default function HomePage({ lang }: { lang: Lang }) {
   const faqs = [
     ["faq1q", "faq1a"], ["faq2q", "faq2a"], ["faq3q", "faq3a"],
     ["faq4q", "faq4a"], ["faq5q", "faq5a"], ["faq6q", "faq6a"],
+    ["faq7q", "faq7a"], ["faq8q", "faq8a"], ["faq9q", "faq9a"],
+    ["faq10q", "faq10a"], ["faq11q", "faq11a"],
   ] as const;
 
   const submitLabel = (state: FormState, idleKey: string) =>
@@ -294,7 +303,7 @@ export default function HomePage({ lang }: { lang: Lang }) {
           <nav className="nav" aria-label="Main">
             <a href="#how">{t("nav_how")}</a>
             <a href="#types">{t("nav_types")}</a>
-            <a href="#calc">{t("nav_calc")}</a>
+            <a href="#callback">{t("nav_calc")}</a>
             <a href="#stories">{t("nav_stories")}</a>
             <a href="#faq">{t("nav_faq")}</a>
           </nav>
@@ -349,17 +358,48 @@ export default function HomePage({ lang }: { lang: Lang }) {
                 </a>
                 <a className="btn btn-outline-light" href="#how">{t("hero_cta2")}</a>
               </div>
-              <ul className="ticks">
-                {["tick1", "tick2", "tick3"].map((k) => (
-                  <li key={k}>
-                    <span className="tick-icon" aria-hidden="true">
-                      <Icon name="check" size={14} />
-                    </span>
-                    <span>{t(k)}</span>
-                  </li>
-                ))}
-              </ul>
             </div>
+
+            <aside className="hero-valuation" aria-labelledby="hero-valuation-title">
+              <p className="eyebrow">{t("hero_val_eyebrow")}</p>
+              <h2 id="hero-valuation-title">{t("hero_val_title")}</h2>
+
+              <div className="hero-val-control">
+                <div className="label-row">
+                  <label htmlFor="hero-rent">{t("hero_val_rent")}</label>
+                  <output htmlFor="hero-rent">{heroMoney(heroRent)}</output>
+                </div>
+                <input
+                  id="hero-rent"
+                  type="range"
+                  min={500}
+                  max={5000}
+                  step={50}
+                  value={heroRent}
+                  aria-valuetext={heroMoney(heroRent)}
+                  onChange={(e) => setHeroRent(Number(e.target.value))}
+                  style={{ "--fill": `${heroFillPct}%` } as React.CSSProperties}
+                />
+                <div className="hero-val-scale" aria-hidden="true">
+                  <span>{heroMoney(500)}</span>
+                  <span>{heroMoney(5000)}</span>
+                </div>
+              </div>
+
+              <div className="hero-val-result">
+                <span>{t("hero_val_result")}</span>
+                <strong aria-live="polite">
+                  {heroMoney(heroLow)}{lang === "en" ? "–" : " – "}{heroMoney(heroHigh)}
+                </strong>
+              </div>
+
+              <p className="hero-val-note">{t("hero_val_note")}</p>
+              <a className="btn btn-copper hero-val-cta" href="#callback">
+                <span>{t("hero_val_cta")}</span>
+                <Icon name="arrow-right" size={18} className="arr" />
+              </a>
+              <p className="hero-val-fine">{t("hero_val_fine")}</p>
+            </aside>
           </div>
           <div className="container hero-foot">
             <ul className="trust-bar">
@@ -370,42 +410,67 @@ export default function HomePage({ lang }: { lang: Lang }) {
                 </li>
               ))}
             </ul>
-            <p className="hero-credit">
-              <strong>{t("chip_h")}.</strong> {t("chip_p")}
-            </p>
           </div>
         </section>
 
         {/* ============ CALLBACK (separate from hero) ============ */}
         <section className="section" id="callback">
-          <div className="container callback-grid">
-            <div className="reveal sticky-intro">
-              <p className="eyebrow">{t("mini_time")}</p>
-              <h2>{t("mini_h")}</h2>
+          <div className="container">
+            <div className="sec-head reveal">
+              <div className="sec-head-main">
+                <p className="eyebrow">{t("mini_time")}</p>
+                <h2>{t("mini_h")}</h2>
+              </div>
               <p className="sec-lead">{t("mini_p")}</p>
+            </div>
+            <div className="callback-grid">
+            <div className="reveal sticky-intro">
+              <ul className="ticks callback-ticks">
+                {["tick1", "tick2", "tick3"].map((k) => (
+                  <li key={k}>
+                    <span className="tick-icon" aria-hidden="true">
+                      <Icon name="check" size={14} />
+                    </span>
+                    <span>{t(k)}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
               <form
                 className="card lead-mini"
                 noValidate
-                onSubmit={(e) => submitLead(e, "mini_form", setMiniState)}
+                onSubmit={(e) => submitLead(e, "mini_form", setMiniState, setMiniErrors)}
               >
                 <label>
-                  <span>{t("f_name")}</span>
-                  <input name="name" required autoComplete="name" placeholder={t("ph_name")} />
+                  <span>{t("f_name")}{reqMark}</span>
+                  <input name="name" required aria-required="true" autoComplete="name" placeholder={t("ph_name")}
+                    aria-invalid={!!miniErrors.name} aria-describedby={miniErrors.name ? "mini-name-error" : undefined}
+                    onBlur={(e) => fieldBlur(e, setMiniErrors)}
+                    onChange={(e) => fieldChange(e, miniErrors, setMiniErrors)} />
+                  {fieldError("mini-name-error", miniErrors, "name")}
                 </label>
                 <div className="row2">
                   <label>
-                    <span>{t("f_phone")}</span>
-                    <input name="phone" required type="tel" autoComplete="tel" placeholder="+31 6 1234 5678" />
+                    <span>{t("f_phone")}{reqMark}</span>
+                    <input name="phone" required aria-required="true" type="tel" autoComplete="tel" placeholder="+31 6 1234 5678"
+                      aria-invalid={!!miniErrors.phone} aria-describedby={miniErrors.phone ? "mini-phone-error" : undefined}
+                      onBlur={(e) => fieldBlur(e, setMiniErrors)}
+                      onChange={(e) => fieldChange(e, miniErrors, setMiniErrors)} />
+                    {fieldError("mini-phone-error", miniErrors, "phone")}
                   </label>
                   <label>
-                    <span>{t("f_city")}</span>
-                    <input name="city" required placeholder={t("ph_city")} />
+                    <span>{t("f_city")}{reqMark}</span>
+                    <input name="city" required aria-required="true" placeholder={t("ph_city")}
+                      aria-invalid={!!miniErrors.city} aria-describedby={miniErrors.city ? "mini-city-error" : undefined}
+                      onBlur={(e) => fieldBlur(e, setMiniErrors)}
+                      onChange={(e) => fieldChange(e, miniErrors, setMiniErrors)} />
+                    {fieldError("mini-city-error", miniErrors, "city")}
                   </label>
                 </div>
                 {miniState === "error" && (
                   <p className="error" role="alert">{t("mini_error")}</p>
                 )}
+                <div className="form-actions">
                 <button
                   className="btn btn-copper btn-block"
                   type="submit"
@@ -420,10 +485,13 @@ export default function HomePage({ lang }: { lang: Lang }) {
                 <p className="fine">
                   <Icon name="lock" size={14} /> <span>{t("fine")}</span>
                 </p>
+                <p className="fine form-no-docs">{t("form_no_docs")}</p>
+                </div>
                 {miniState === "success" && (
                   <p className="success" role="status">{t("success_mini")}</p>
                 )}
               </form>
+            </div>
           </div>
         </section>
 
@@ -431,8 +499,10 @@ export default function HomePage({ lang }: { lang: Lang }) {
         <section className="section band" id="how">
           <div className="container">
             <div className="sec-head reveal">
-              <p className="eyebrow">{t("how_eyebrow")}</p>
-              <h2 dangerouslySetInnerHTML={html("how_h")} />
+              <div className="sec-head-main">
+                <p className="eyebrow">{t("how_eyebrow")}</p>
+                <h2 dangerouslySetInnerHTML={html("how_h")} />
+              </div>
               <p className="sec-lead">{t("how_lead")}</p>
             </div>
             <div className="grid4 steps">
@@ -452,11 +522,16 @@ export default function HomePage({ lang }: { lang: Lang }) {
 
         {/* ============ BENEFITS ============ */}
         <section className="section">
-          <div className="container split">
+          <div className="container">
+            <div className="sec-head reveal">
+              <div className="sec-head-main">
+                <p className="eyebrow">{t("ben_eyebrow")}</p>
+                <h2 dangerouslySetInnerHTML={html("ben_h")} />
+              </div>
+              <p className="sec-lead">{t("ben_p")}</p>
+            </div>
+            <div className="split ben-split">
             <div className="reveal ben-copy">
-              <p className="eyebrow">{t("ben_eyebrow")}</p>
-              <h2 dangerouslySetInnerHTML={html("ben_h")} />
-              <p className="lead">{t("ben_p")}</p>
               <figure className="ben-img">
                 <Image
                   src="https://images.unsplash.com/photo-1493809842364-78817add7ffb?auto=format&fit=crop&w=1200&q=80"
@@ -486,6 +561,7 @@ export default function HomePage({ lang }: { lang: Lang }) {
                 </li>
               ))}
             </ul>
+            </div>
           </div>
         </section>
 
@@ -493,8 +569,10 @@ export default function HomePage({ lang }: { lang: Lang }) {
         <section className="section band" id="fit">
           <div className="container">
             <div className="sec-head reveal">
-              <p className="eyebrow">{t("fit_eyebrow")}</p>
-              <h2 dangerouslySetInnerHTML={html("fit_h")} />
+              <div className="sec-head-main">
+                <p className="eyebrow">{t("fit_eyebrow")}</p>
+                <h2 dangerouslySetInnerHTML={html("fit_h")} />
+              </div>
               <p className="sec-lead">{t("fit_p")}</p>
             </div>
             <div className="fit-grid">
@@ -522,7 +600,7 @@ export default function HomePage({ lang }: { lang: Lang }) {
                   {t("fit_no_h")}
                 </h3>
                 <ul>
-                  {["fit_n1", "fit_n2", "fit_n3"].map((k) => (
+                  {["fit_n1", "fit_n2", "fit_n3", "fit_n4"].map((k) => (
                     <li key={k}>
                       <Icon name="x" size={18} />
                       <span>{t(k)}</span>
@@ -533,9 +611,12 @@ export default function HomePage({ lang }: { lang: Lang }) {
             </div>
 
             <div className="tenant-block reveal">
-              <div className="tenant-head">
-                <p className="eyebrow">{t("ten_eyebrow")}</p>
-                <h2 dangerouslySetInnerHTML={html("ten_h")} />
+              <div className="sec-head tenant-head">
+                <div className="sec-head-main">
+                  <p className="eyebrow">{t("ten_eyebrow")}</p>
+                  <h2 dangerouslySetInnerHTML={html("ten_h")} />
+                </div>
+                <p className="sec-lead">{t("ten_lead")}</p>
               </div>
               <div className="grid3 tenant-grid">
                 {tenantPoints.map(([icon, h, p]) => (
@@ -556,8 +637,10 @@ export default function HomePage({ lang }: { lang: Lang }) {
         <section className="section" id="types">
           <div className="container">
             <div className="sec-head reveal">
-              <p className="eyebrow">{t("types_eyebrow")}</p>
-              <h2 dangerouslySetInnerHTML={html("types_h")} />
+              <div className="sec-head-main">
+                <p className="eyebrow">{t("types_eyebrow")}</p>
+                <h2 dangerouslySetInnerHTML={html("types_h")} />
+              </div>
               <p className="sec-lead">{t("types_lead")}</p>
             </div>
             <div className="grid4 cards">
@@ -587,161 +670,38 @@ export default function HomePage({ lang }: { lang: Lang }) {
           </div>
         </section>
 
-        {/* ============ CALCULATOR ============ */}
-        <section className="section calc-section" id="calc">
-          <div className="container split calc-grid">
-            <div className="reveal calc-copy">
-              <p className="eyebrow eyebrow-light">{t("calc_eyebrow")}</p>
-              <h2 dangerouslySetInnerHTML={html("calc_h")} />
-              <p className="lead">{t("calc_p")}</p>
-              <div className="calc-result" aria-live="polite">
-                <span>{t("calc_res_label")}</span>
-                <strong>
-                  {fmt(shown * 0.9)} – {fmt(shown * 1.1)}
-                </strong>
-                <div className="calc-range" aria-hidden="true">
-                  <span className="calc-dash" />
-                  <span className="calc-mid">{fmt(shown)}</span>
-                  <span className="calc-dash" />
-                </div>
-                <small>{t("calc_note")}</small>
-                <small className="calc-assump">{t("calc_assump")}</small>
-              </div>
-            </div>
-            <form className="card calc-form reveal" onSubmit={(e) => e.preventDefault()}>
-              <label>
-                <span className="label-row">
-                  <span>{t("c_rent")}</span>
-                  <output>
-                    {"€ " + rent.toLocaleString(lang === "en" ? "en-GB" : "nl-NL")}
-                  </output>
-                </span>
-                <input
-                  type="range"
-                  min={300}
-                  max={10000}
-                  step={50}
-                  value={Math.min(10000, Math.max(300, rent || 300))}
-                  aria-label={t("c_rent")}
-                  style={{ "--fill": `${fillPct}%` } as React.CSSProperties}
-                  onChange={(e) => setRent(Number(e.target.value))}
-                />
-                <span className="euro-input">
-                  <span aria-hidden="true">€</span>
-                  <input
-                    type="number"
-                    min={0}
-                    step={50}
-                    value={rent}
-                    inputMode="numeric"
-                    aria-label={t("c_rent")}
-                    onChange={(e) => setRent(Math.max(0, Number(e.target.value) || 0))}
-                  />
-                </span>
-              </label>
-              <label>
-                <span>{t("c_units")}</span>
-                <input
-                  type="number"
-                  min={1}
-                  step={1}
-                  value={units}
-                  inputMode="numeric"
-                  onChange={(e) => setUnits(Math.max(1, Number(e.target.value) || 1))}
-                />
-              </label>
-              <label>
-                <span>{t("c_city")}</span>
-                <select
-                  value={cityFactor}
-                  onChange={(e) => setCityFactor(Number(e.target.value))}
-                >
-                  <option value={1.15}>{t("c_city1")}</option>
-                  <option value={1}>{t("c_city2")}</option>
-                  <option value={0.88}>{t("c_city3")}</option>
-                </select>
-              </label>
-              <label>
-                <span>{t("c_cond")}</span>
-                <select
-                  value={condFactor}
-                  onChange={(e) => setCondFactor(Number(e.target.value))}
-                >
-                  <option value={1.08}>{t("c_cond1")}</option>
-                  <option value={1}>{t("c_cond2")}</option>
-                  <option value={0.85}>{t("c_cond3")}</option>
-                </select>
-              </label>
-              <a
-                className="btn btn-copper btn-block"
-                href="#lead"
-                onClick={prefillFromCalculator}
-              >
-                <span>{t("calc_btn")}</span>
-                <Icon name="arrow-right" size={18} className="arr" />
-              </a>
-              <p className="fine">{t("calc_fine")}</p>
-            </form>
-          </div>
-        </section>
-
-        {/* ============ TIMELINE ============ */}
-        <section className="section band">
-          <div className="container">
-            <div className="sec-head reveal">
-              <p className="eyebrow">{t("tl_eyebrow")}</p>
-              <h2 dangerouslySetInnerHTML={html("tl_h")} />
-            </div>
-            <ol className="timeline">
-              {timeline.map(([d, label]) => (
-                <li className="reveal" key={d}>
-                  <span className="tl-dot" aria-hidden="true" />
-                  <strong>{t(d)}</strong>
-                  <span>{t(label)}</span>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-
         {/* ============ EXAMPLES + DOCUMENTS ============ */}
         <section className="section" id="examples">
           <div className="container">
             <div className="sec-head reveal">
-              <p className="eyebrow">{t("ex_eyebrow")}</p>
-              <h2>{t("ex_h")}</h2>
+              <div className="sec-head-main">
+                <p className="eyebrow">{t("ex_eyebrow")}</p>
+                <h2>{t("ex_h")}</h2>
+              </div>
               <p className="sec-lead">{t("ex_p")}</p>
             </div>
             <div className="grid3">
               {([
-                ["home", "ex1t", "ex1d", "ex1o"],
-                ["building", "ex2t", "ex2d", "ex2o"],
-                ["key", "ex3t", "ex3d", "ex3o"],
-              ] as [IconName, string, string, string][]).map(([icon, h, d, o]) => (
+                ["https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=900&q=80", "alt_ex1", "ex1t", "ex1d", "ex1rent", "ex1ind", "ex1o"],
+                ["https://images.unsplash.com/photo-1513584684374-8bab748fbf90?auto=format&fit=crop&w=900&q=80", "alt_ex2", "ex2t", "ex2d", "ex2rent", "ex2ind", "ex2o"],
+                ["https://images.unsplash.com/photo-1568605114967-8130f3a36994?auto=format&fit=crop&w=900&q=80", "alt_ex3", "ex3t", "ex3d", "ex3rent", "ex3ind", "ex3o"],
+              ] as const).map(([img, alt, h, d, rentKey, indKey, o]) => (
                 <article className="example-card reveal" key={h}>
-                  <span className="ben-icon" aria-hidden="true">
-                    <Icon name={icon} size={24} />
-                  </span>
-                  <h3>{t(h)}</h3>
-                  <p>{t(d)}</p>
-                  <p className="example-outcome">{t(o)}</p>
+                  <div className="example-img">
+                    <Image src={img} alt={t(alt)} width={800} height={500} loading="lazy"
+                      sizes="(max-width: 900px) 100vw, 385px" />
+                  </div>
+                  <div className="example-body">
+                    <h3>{t(h)}</h3>
+                    <p>{t(d)}</p>
+                    <dl className="example-facts">
+                      <div><dt>{t("ex_rent")}</dt><dd>{t(rentKey)}</dd></div>
+                      <div><dt>{t("ex_ind")}</dt><dd>{t(indKey)}</dd></div>
+                    </dl>
+                    <p className="example-outcome">{t(o)}</p>
+                  </div>
                 </article>
               ))}
-            </div>
-            <div className="doc-block reveal">
-              <div>
-                <p className="eyebrow">{t("doc_eyebrow")}</p>
-                <h2>{t("doc_h")}</h2>
-                <p className="sec-lead">{t("doc_p")}</p>
-              </div>
-              <ul className="doc-list">
-                {["doc1", "doc2", "doc3"].map((k) => (
-                  <li key={k}>
-                    <Icon name="file-text" size={20} />
-                    <span>{t(k)}</span>
-                  </li>
-                ))}
-              </ul>
             </div>
           </div>
         </section>
@@ -750,8 +710,11 @@ export default function HomePage({ lang }: { lang: Lang }) {
         <section className="section band" id="stories">
           <div className="container">
             <div className="sec-head reveal">
-              <p className="eyebrow">{t("test_eyebrow")}</p>
-              <h2 dangerouslySetInnerHTML={html("test_h")} />
+              <div className="sec-head-main">
+                <p className="eyebrow">{t("test_eyebrow")}</p>
+                <h2 dangerouslySetInnerHTML={html("test_h")} />
+              </div>
+              <p className="sec-lead">{t("test_lead")}</p>
             </div>
             <div className="grid3">
               {quotes.map(([initial, q, a]) => (
@@ -770,15 +733,25 @@ export default function HomePage({ lang }: { lang: Lang }) {
 
         {/* ============ FAQ ============ */}
         <section className="section" id="faq">
-          <div className="container split faq-split">
+          <div className="container">
+            <div className="sec-head reveal">
+              <div className="sec-head-main">
+                <p className="eyebrow">FAQ</p>
+                <h2 dangerouslySetInnerHTML={html("faq_h")} />
+              </div>
+              <p className="sec-lead">{t("faq_lead")}</p>
+            </div>
+            <div className="split faq-split">
             <div className="reveal faq-intro">
-              <p className="eyebrow">FAQ</p>
-              <h2 dangerouslySetInnerHTML={html("faq_h")} />
-              <p className="lead">{t("faq_lead")}</p>
               <a className="btn btn-copper" href="#lead">
                 <span>{t("faq_btn")}</span>
                 <Icon name="arrow-right" size={18} className="arr" />
               </a>
+              <div className="faq-contact">
+                <span>{t("lead_or")}</span>
+                <a href="mailto:hello@huurbaken.example">hello@huurbaken.example</a>
+                <a href="tel:+31101234567">+31 (0)10 123 4567</a>
+              </div>
             </div>
             <div className="faq reveal">
               {faqs.map(([q, a]) => (
@@ -805,16 +778,22 @@ export default function HomePage({ lang }: { lang: Lang }) {
                 </details>
               ))}
             </div>
+            </div>
           </div>
         </section>
 
         {/* ============ LEAD ============ */}
         <section className="section band" id="lead">
-          <div className="container split">
+          <div className="container">
+            <div className="sec-head reveal">
+              <div className="sec-head-main">
+                <p className="eyebrow">{t("lead_eyebrow")}</p>
+                <h2 dangerouslySetInnerHTML={html("lead_h")} />
+              </div>
+              <p className="sec-lead">{t("lead_p")}</p>
+            </div>
+            <div className="split">
             <div className="reveal sticky-intro">
-              <p className="eyebrow">{t("lead_eyebrow")}</p>
-              <h2 dangerouslySetInnerHTML={html("lead_h")} />
-              <p className="lead">{t("lead_p")}</p>
               <ul className="ticks">
                 {["tick1", "tick2", "tick3"].map((k) => (
                   <li key={k}>
@@ -834,36 +813,56 @@ export default function HomePage({ lang }: { lang: Lang }) {
             <form
               className="card lead-form reveal"
               noValidate
-              onSubmit={(e) => submitLead(e, "lead_form", setLeadState)}
+              onSubmit={(e) => submitLead(e, "lead_form", setLeadState, setLeadErrors)}
             >
               <h3>{t("lead_form_h")}</h3>
               <div className="row2">
                 <label>
-                  <span>{t("f_name")}</span>
-                  <input name="name" required autoComplete="name" placeholder={t("ph_name")} />
+                  <span>{t("f_name")}{reqMark}</span>
+                  <input name="name" required aria-required="true" autoComplete="name" placeholder={t("ph_name")}
+                    aria-invalid={!!leadErrors.name} aria-describedby={leadErrors.name ? "lead-name-error" : undefined}
+                    onBlur={(e) => fieldBlur(e, setLeadErrors)}
+                    onChange={(e) => fieldChange(e, leadErrors, setLeadErrors)} />
+                  {fieldError("lead-name-error", leadErrors, "name")}
                 </label>
                 <label>
-                  <span>{t("f_phone")}</span>
-                  <input name="phone" required type="tel" autoComplete="tel" placeholder="+31 6 1234 5678" />
+                  <span>{t("f_phone")}{reqMark}</span>
+                  <input name="phone" required aria-required="true" type="tel" autoComplete="tel" placeholder="+31 6 1234 5678"
+                    aria-invalid={!!leadErrors.phone} aria-describedby={leadErrors.phone ? "lead-phone-error" : undefined}
+                    onBlur={(e) => fieldBlur(e, setLeadErrors)}
+                    onChange={(e) => fieldChange(e, leadErrors, setLeadErrors)} />
+                  {fieldError("lead-phone-error", leadErrors, "phone")}
                 </label>
               </div>
               <label>
-                <span>{t("f_email")}</span>
-                <input name="email" required type="email" autoComplete="email" placeholder="u@voorbeeld.nl" />
+                <span>{t("f_email")}{reqMark}</span>
+                <input name="email" required aria-required="true" type="email" autoComplete="email" placeholder={t("ph_email")}
+                  aria-invalid={!!leadErrors.email} aria-describedby={leadErrors.email ? "lead-email-error" : undefined}
+                  onBlur={(e) => fieldBlur(e, setLeadErrors)}
+                  onChange={(e) => fieldChange(e, leadErrors, setLeadErrors)} />
+                {fieldError("lead-email-error", leadErrors, "email")}
               </label>
               <div className="row2">
                 <label>
-                  <span>{t("f_type")}</span>
-                  <select name="type" required defaultValue="home">
+                  <span>{t("f_type")}{reqMark}</span>
+                  <select name="type" required aria-required="true" defaultValue="home"
+                    aria-invalid={!!leadErrors.type} aria-describedby={leadErrors.type ? "lead-type-error" : undefined}
+                    onBlur={(e) => fieldBlur(e, setLeadErrors)}
+                    onChange={(e) => fieldChange(e, leadErrors, setLeadErrors)}>
                     <option value="home">{t("t1h")}</option>
                     <option value="building">{t("t2h")}</option>
                     <option value="fixer">{t("t3h")}</option>
                     <option value="mixed">{t("t4h")}</option>
                   </select>
+                  {fieldError("lead-type-error", leadErrors, "type")}
                 </label>
                 <label>
-                  <span>{t("f_city")}</span>
-                  <input name="city" required placeholder={t("ph_city")} />
+                  <span>{t("f_city")}{reqMark}</span>
+                  <input name="city" required aria-required="true" placeholder={t("ph_city")}
+                    aria-invalid={!!leadErrors.city} aria-describedby={leadErrors.city ? "lead-city-error" : undefined}
+                    onBlur={(e) => fieldBlur(e, setLeadErrors)}
+                    onChange={(e) => fieldChange(e, leadErrors, setLeadErrors)} />
+                  {fieldError("lead-city-error", leadErrors, "city")}
                 </label>
               </div>
               <div className="row2">
@@ -876,8 +875,6 @@ export default function HomePage({ lang }: { lang: Lang }) {
                     step={50}
                     placeholder={t("ph_rent")}
                     inputMode="numeric"
-                    value={leadRent}
-                    onChange={(e) => setLeadRent(e.target.value)}
                   />
                 </label>
                 <label>
@@ -885,8 +882,6 @@ export default function HomePage({ lang }: { lang: Lang }) {
                   <input
                     name="tenants"
                     placeholder={t("ph_tenants")}
-                    value={leadUnits}
-                    onChange={(e) => setLeadUnits(e.target.value)}
                   />
                 </label>
               </div>
@@ -897,6 +892,7 @@ export default function HomePage({ lang }: { lang: Lang }) {
               {leadState === "error" && (
                 <p className="error" role="alert">{t("form_error")}</p>
               )}
+              <div className="form-actions">
               <button
                 className="btn btn-copper btn-block"
                 type="submit"
@@ -911,10 +907,13 @@ export default function HomePage({ lang }: { lang: Lang }) {
               <p className="fine">
                 <Icon name="lock" size={14} /> <span>{t("fine")}</span>
               </p>
+              <p className="fine form-no-docs">{t("form_no_docs")}</p>
+              </div>
               {leadState === "success" && (
                 <p className="success" role="status">{t("success_lead")}</p>
               )}
             </form>
+            </div>
           </div>
         </section>
       </main>
@@ -946,7 +945,7 @@ export default function HomePage({ lang }: { lang: Lang }) {
                 <br />
                 <a href="#types">{t("nav_types")}</a>
                 <br />
-                <a href="#calc">{t("nav_calc")}</a>
+                <a href="#callback">{t("nav_calc")}</a>
                 <br />
                 <a href="#lead">{t("nav_cta")}</a>
               </p>
@@ -961,8 +960,7 @@ export default function HomePage({ lang }: { lang: Lang }) {
                 <a href="#faq">{t("foot_privacy")}</a>
                 <br />
                 <a href="#faq">{t("foot_terms")}</a>
-                <br />
-                {t("foot_disclaimer")}
+                <span className="foot-disclaimer">{t("foot_disclaimer")}</span>
               </p>
             </div>
           </div>
