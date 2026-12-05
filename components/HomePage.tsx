@@ -16,11 +16,6 @@ import { Icon, Stars, type IconName } from "@/components/icons";
 
 type FormState = "idle" | "sending" | "success" | "error";
 
-const CITIES = [
-  "Amsterdam", "Rotterdam", "Utrecht", "Den Haag", "Eindhoven",
-  "Groningen", "Zwolle", "Arnhem", "Breda", "Leiden",
-];
-
 const LOGO_MARK = (dark: boolean) => (
   <svg viewBox="0 0 96 96" aria-hidden="true">
     <rect width="96" height="96" rx="8" fill={dark ? "#1B3A2F" : "#FFFFFF"} />
@@ -291,10 +286,9 @@ export default function HomePage({ lang }: { lang: Lang }) {
       <header className={`header${scrolled ? " scrolled" : ""}`} id="header">
         <div className="container header-inner">
           <a className="brand" href="#top" aria-label="Huurbaken — home">
-            <span className="mark" aria-hidden="true">{LOGO_MARK(true)}</span>
+            <span className="mark" aria-hidden="true">{LOGO_MARK(scrolled)}</span>
             <span className="brand-word">
               <strong>Huurbaken</strong>
-              <small>{t("tagline")}</small>
             </span>
           </a>
           <nav className="nav" aria-label="Main">
@@ -305,9 +299,8 @@ export default function HomePage({ lang }: { lang: Lang }) {
             <a href="#faq">{t("nav_faq")}</a>
           </nav>
           <div className="head-actions">
-            <a className="head-phone" href="tel:+31101234567">
-              <Icon name="phone" size={17} />
-              <span>+31 (0)10 123 4567</span>
+            <a className="head-phone" href="tel:+31101234567" aria-label="+31 (0) 10 123 4567" title="+31 (0) 10 123 4567">
+              <Icon name="phone" size={18} />
             </a>
             <div className="lang" role="group" aria-label="Language / Taal">
               {(["nl", "en"] as Lang[]).map((l) => (
@@ -331,11 +324,22 @@ export default function HomePage({ lang }: { lang: Lang }) {
       </header>
 
       <main id="main">
-        {/* ============ HERO ============ */}
+        {/* ============ HERO (full-background photo) ============ */}
         <section className="hero" id="top">
+          <div className="hero-bg" aria-hidden="true">
+            <Image
+              src="https://images.unsplash.com/photo-1512470876302-972faa2aa9a4?auto=format&fit=crop&w=1600&q=70"
+              alt=""
+              fill
+              priority
+              fetchPriority="high"
+              sizes="100vw"
+            />
+            <div className="hero-overlay" />
+          </div>
           <div className="container hero-inner">
             <div className="hero-copy">
-              <p className="eyebrow">{t("hero_eyebrow")}</p>
+              <p className="eyebrow eyebrow-light">{t("hero_eyebrow")}</p>
               <h1 dangerouslySetInnerHTML={html("hero_h1")} />
               <p className="lead">{t("hero_lead")}</p>
               <div className="hero-ctas">
@@ -343,7 +347,7 @@ export default function HomePage({ lang }: { lang: Lang }) {
                   <span>{t("hero_cta1")}</span>
                   <Icon name="arrow-right" size={19} className="arr" />
                 </a>
-                <a className="btn btn-ghost" href="#how">{t("hero_cta2")}</a>
+                <a className="btn btn-outline-light" href="#how">{t("hero_cta2")}</a>
               </div>
               <ul className="ticks">
                 {["tick1", "tick2", "tick3"].map((k) => (
@@ -356,24 +360,8 @@ export default function HomePage({ lang }: { lang: Lang }) {
                 ))}
               </ul>
             </div>
-
-            <div className="hero-side">
-              <figure className="hero-img">
-                <Image
-                  src="https://images.unsplash.com/photo-1534351590666-13e3e96b5017?auto=format&fit=crop&w=1120&q=80"
-                  alt={t("alt_hero")}
-                  width={1200}
-                  height={800}
-                  priority
-                  sizes="(max-width: 900px) 100vw, 560px"
-                />
-                <figcaption className="hero-caption">
-                  <strong>{t("chip_h")}.</strong> {t("chip_p")}
-                </figcaption>
-              </figure>
-            </div>
           </div>
-          <div className="container">
+          <div className="container hero-foot">
             <ul className="trust-bar">
               {["trust1", "trust2", "trust3", "trust4"].map((k) => (
                 <li key={k}>
@@ -382,21 +370,14 @@ export default function HomePage({ lang }: { lang: Lang }) {
                 </li>
               ))}
             </ul>
-          </div>
-          <div className="cities" aria-hidden="true">
-            <div className="container cities-track">
-              {CITIES.map((city) => (
-                <span key={city} className="city">
-                  <span className="city-dot" />
-                  {city}
-                </span>
-              ))}
-            </div>
+            <p className="hero-credit">
+              <strong>{t("chip_h")}.</strong> {t("chip_p")}
+            </p>
           </div>
         </section>
 
         {/* ============ CALLBACK (separate from hero) ============ */}
-        <section className="section callback-section" id="callback">
+        <section className="section" id="callback">
           <div className="container callback-grid">
             <div className="reveal sticky-intro">
               <p className="eyebrow">{t("mini_time")}</p>
@@ -447,7 +428,7 @@ export default function HomePage({ lang }: { lang: Lang }) {
         </section>
 
         {/* ============ HOW ============ */}
-        <section className="section" id="how">
+        <section className="section band" id="how">
           <div className="container">
             <div className="sec-head reveal">
               <p className="eyebrow">{t("how_eyebrow")}</p>
@@ -470,7 +451,7 @@ export default function HomePage({ lang }: { lang: Lang }) {
         </section>
 
         {/* ============ BENEFITS ============ */}
-        <section className="section band">
+        <section className="section">
           <div className="container split">
             <div className="reveal ben-copy">
               <p className="eyebrow">{t("ben_eyebrow")}</p>
@@ -509,7 +490,7 @@ export default function HomePage({ lang }: { lang: Lang }) {
         </section>
 
         {/* ============ SUITABLE / NOT + TENANTS ============ */}
-        <section className="section" id="fit">
+        <section className="section band" id="fit">
           <div className="container">
             <div className="sec-head reveal">
               <p className="eyebrow">{t("fit_eyebrow")}</p>
@@ -572,7 +553,7 @@ export default function HomePage({ lang }: { lang: Lang }) {
         </section>
 
         {/* ============ TYPES ============ */}
-        <section className="section band" id="types">
+        <section className="section" id="types">
           <div className="container">
             <div className="sec-head reveal">
               <p className="eyebrow">{t("types_eyebrow")}</p>
@@ -705,7 +686,7 @@ export default function HomePage({ lang }: { lang: Lang }) {
         </section>
 
         {/* ============ TIMELINE ============ */}
-        <section className="section">
+        <section className="section band">
           <div className="container">
             <div className="sec-head reveal">
               <p className="eyebrow">{t("tl_eyebrow")}</p>
@@ -724,7 +705,7 @@ export default function HomePage({ lang }: { lang: Lang }) {
         </section>
 
         {/* ============ EXAMPLES + DOCUMENTS ============ */}
-        <section className="section band" id="examples">
+        <section className="section" id="examples">
           <div className="container">
             <div className="sec-head reveal">
               <p className="eyebrow">{t("ex_eyebrow")}</p>
@@ -766,7 +747,7 @@ export default function HomePage({ lang }: { lang: Lang }) {
         </section>
 
         {/* ============ TESTIMONIALS ============ */}
-        <section className="section" id="stories">
+        <section className="section band" id="stories">
           <div className="container">
             <div className="sec-head reveal">
               <p className="eyebrow">{t("test_eyebrow")}</p>
@@ -788,7 +769,7 @@ export default function HomePage({ lang }: { lang: Lang }) {
         </section>
 
         {/* ============ FAQ ============ */}
-        <section className="section band" id="faq">
+        <section className="section" id="faq">
           <div className="container split faq-split">
             <div className="reveal faq-intro">
               <p className="eyebrow">FAQ</p>
@@ -828,7 +809,7 @@ export default function HomePage({ lang }: { lang: Lang }) {
         </section>
 
         {/* ============ LEAD ============ */}
-        <section className="section lead-section" id="lead">
+        <section className="section band" id="lead">
           <div className="container split">
             <div className="reveal sticky-intro">
               <p className="eyebrow">{t("lead_eyebrow")}</p>
@@ -946,8 +927,7 @@ export default function HomePage({ lang }: { lang: Lang }) {
                 <span className="mark" aria-hidden="true">{LOGO_MARK(false)}</span>
                 <span className="brand-word">
                   <strong>Huurbaken</strong>
-                  <small>{t("tagline")}</small>
-                </span>
+                    </span>
               </a>
               <p>{t("foot_p")}</p>
             </div>
