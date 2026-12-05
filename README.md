@@ -20,20 +20,32 @@ that validates the lead and stores it in **Supabase Postgres**.
 
 ## What's inside
 
-- Editorial hero with arched imagery, trust stats, city marquee, callback lead form
-- How it works (4 steps), owner benefits, property types with photo cards
-- Interactive valuation calculator — rent slider + input, animated indication, ±10% range
-  (annual rent × 20, adjusted for location and condition)
+- Editorial hero with arched imagery, trust stats, city strip, callback lead form
+- How it works (4 steps), owner benefits, an honest "suitable / not suitable"
+  section, tenant reassurance, property types with photo cards
+- Interactive valuation calculator — rent slider + input, animated ±10% range
+  with stated assumptions (annual rent × 20, adjusted for location and
+  condition); its CTA pre-fills rent/units in the lead form
 - Process timeline (4–8 weeks), fictional testimonials, FAQ accordion (one open at a time)
 - Full lead form: name, email, phone, property type, city, monthly rent,
   tenants/units, message — client + server validation, inline errors, success states
-- **NL / EN language switch** — all 153 strings in `lib/i18n.ts`, including
-  placeholders, image alt text and page title; choice remembered in `localStorage`
-- Motion with restraint: reveal-on-scroll, sticky glass header, scroll progress,
-  back-to-top — disabled under `prefers-reduced-motion`
-- Responsive 360px–1440px, accessible (skip link, focus rings, `aria-pressed`
-  language toggle, live calculator region), SEO metadata + Open Graph +
-  `RealEstateAgent` JSON-LD schema
+- **NL / EN as real routes** — `/nl` and `/en` (root `/` redirects to `/nl`),
+  language switcher is real links, all 178 strings per language in
+  `lib/i18n.ts` (identical key sets), correct `<html lang>` per route
+- Design system: one 1200px container grid for header/hero/sections/footer,
+  12 colour tokens (copper used sparingly), 8-step type scale, one inline SVG
+  icon set (`components/icons.tsx`, no emoji/unicode icons), 54px inputs,
+  sticky mobile CTA that hides while the lead form/footer is visible
+- Motion with restraint: reveal-on-scroll, sticky header — disabled under
+  `prefers-reduced-motion`
+- Responsive 360px–1440px, accessible (skip link, focus rings, 44px+ touch
+  targets, live calculator region)
+- SEO per language: own title/description, canonical, hreflang
+  (nl/en/x-default), Open Graph + Twitter cards, `Organization` + `Service` +
+  `FAQPage` JSON-LD (no fake ratings), `app/sitemap.ts`, `app/robots.ts`.
+  Base URL lives in `lib/site.ts` / `NEXT_PUBLIC_SITE_URL`
+  (default `https://huurbaken-one.vercel.app`) — set the env var when a
+  custom domain/subdomain is connected and all SEO URLs follow.
 - Original brand identity in `/brand` (logo, favicon, colours, fonts)
 
 ## Backend — how leads are stored
@@ -57,8 +69,8 @@ Browser form ──POST /api/leads──▶ Next.js route handler (app/api/leads
 
 ```bash
 npm install
-cp .env.example .env.local   # fill in the two values (optional for demo mode)
-npm run dev                  # http://localhost:3000
+cp .env.example .env.local   # fill in the values (optional for demo mode)
+npm run dev                  # http://localhost:3000 → redirects to /nl
 npm run build                # production build check
 ```
 
