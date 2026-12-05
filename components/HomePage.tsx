@@ -377,6 +377,28 @@ export default function HomePage({ lang }: { lang: Lang }) {
                   <span>{t("chip_p")}</span>
                 </figcaption>
               </figure>
+            </div>
+          </div>
+          <div className="cities" aria-hidden="true">
+            <div className="container cities-track">
+              {CITIES.map((city) => (
+                <span key={city} className="city">
+                  <span className="city-dot" />
+                  {city}
+                </span>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ============ CALLBACK (separate from hero) ============ */}
+        <section className="section callback-section" id="callback">
+          <div className="container callback-grid">
+            <div className="reveal">
+              <p className="eyebrow">{t("mini_time")}</p>
+              <h2>{t("mini_h")}</h2>
+              <p className="sec-lead">{t("mini_p")}</p>
+            </div>
               <form
                 className="card lead-mini"
                 noValidate
@@ -422,17 +444,6 @@ export default function HomePage({ lang }: { lang: Lang }) {
                   <p className="success" role="status">{t("success_mini")}</p>
                 )}
               </form>
-            </div>
-          </div>
-          <div className="cities" aria-hidden="true">
-            <div className="container cities-track">
-              {CITIES.map((city) => (
-                <span key={city} className="city">
-                  <span className="city-dot" />
-                  {city}
-                </span>
-              ))}
-            </div>
           </div>
         </section>
 
