@@ -104,7 +104,7 @@ export function jsonLd(lang: Lang) {
         logo: `${SITE_URL}/logo.svg`,
         email: "hello@huurbaken.example",
         telephone: "+31-10-123-4567",
-        areaServed: ["NL", "DE"],
+        areaServed: ["NL"],
         knowsLanguage: ["nl", "en"],
       },
       {
@@ -119,7 +119,7 @@ export function jsonLd(lang: Lang) {
             ? "Aankoop van verhuurd vastgoed"
             : "Purchase of rented residential property",
         provider: { "@id": `${SITE_URL}/#organization` },
-        areaServed: ["NL", "DE"],
+        areaServed: ["NL"],
         audience: {
           "@type": "Audience",
           audienceType:

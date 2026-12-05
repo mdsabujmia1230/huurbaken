@@ -14,13 +14,14 @@ that validates the lead and stores it in **Supabase Postgres**.
 - **Next.js 15** (App Router) + **React 19** + **TypeScript**
 - **Supabase** (`@supabase/supabase-js`, service-role key, server-only) for lead storage
 - Hand-written CSS design system (`app/globals.css`) — no UI framework,
-  Fraunces (display) + Inter (body) via Google Fonts
+  Inter only (self-hosted via `next/font`)
 - Photos: Unsplash free stock (stable `images.unsplash.com` URLs, lazy-loaded)
 - Deploys on **Vercel** (free Hobby plan is enough; Supabase free plan too)
 
 ## What's inside
 
-- Editorial hero with arched imagery, trust stats, city strip, callback lead form
+- Professional hero (two-tone headline, full-height image, trust bar),
+  city strip, callback lead form as its own section after the hero
 - How it works (4 steps), owner benefits, an honest "suitable / not suitable"
   section, tenant reassurance, property types with photo cards
 - Interactive valuation calculator — rent slider + input, animated ±10% range
@@ -30,14 +31,18 @@ that validates the lead and stores it in **Supabase Postgres**.
 - Full lead form: name, email, phone, property type, city, monthly rent,
   tenants/units, message — client + server validation, inline errors, success states
 - **NL / EN as real routes** — `/nl` and `/en` (root `/` redirects to `/nl`),
-  language switcher is real links, all 178 strings per language in
+  language switcher is real links, all strings per language in
   `lib/i18n.ts` (identical key sets), correct `<html lang>` per route
-- Design system: one 1200px container grid for header/hero/sections/footer,
-  12 colour tokens (copper used sparingly), 8-step type scale, one inline SVG
-  icon set (`components/icons.tsx`, no emoji/unicode icons), 54px inputs,
-  sticky mobile CTA that hides while the lead form/footer is visible
-- Motion with restraint: reveal-on-scroll, sticky header — disabled under
-  `prefers-reduced-motion`
+- Design system: white page with `#F4F6F4` bands, deep forest `#1B3A2F`,
+  copper only on primary buttons and the logo dot (80/15/5 ratio), Inter
+  only, 8px radius everywhere, hairline borders instead of shadows, one
+  1200px container grid, one inline SVG icon set on dark forest tiles,
+  54px inputs, sticky mobile CTA that hides while the lead form/footer
+  is visible
+- Example transactions (labelled as examples) and a document checklist
+  (tenancy agreement, owners' association documents, interior photos)
+- Motion near-zero: hover colour only, short reveal below the fold,
+  no hero animation — disabled under `prefers-reduced-motion`
 - Responsive 360px–1440px, accessible (skip link, focus rings, 44px+ touch
   targets, live calculator region)
 - SEO per language: own title/description, canonical, hreflang
@@ -107,9 +112,10 @@ npm run build                # production build check
 
 - Logo: `brand/logo.svg` · Favicon: `brand/favicon.svg`
   (also `public/logo.svg` / `public/favicon.svg`)
-- Colours: Deep Forest `#1B3A2F`, Ink `#14201C`, Copper Beacon `#D9A441`,
-  Cream `#F7F3EC`, Sage Mist `#DCE8DF`, Stone Line `#E3DCCB`
-- Fonts: **Fraunces** (display serif) + **Inter** (body/UI), Google Fonts
+- Colours: White `#FFFFFF`, Band `#F4F6F4`, Deep Forest `#1B3A2F`,
+  Copper `#C98A2D` (primary buttons + logo dot only), Hairline `#DEE4DE`
+- Fonts: **Inter** only (400/500/600/700, self-hosted via `next/font`)
+- Radius: 8px on buttons, cards, images and inputs
 - Full details: [`brand/brand.md`](brand/brand.md)
 
 ## What Sabuj needs to provide / do on his Mac

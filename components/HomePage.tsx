@@ -17,17 +17,17 @@ import { Icon, Stars, type IconName } from "@/components/icons";
 type FormState = "idle" | "sending" | "success" | "error";
 
 const CITIES = [
-  "Rotterdam", "Utrecht", "Essen", "Groningen", "Dortmund",
-  "Eindhoven", "Köln", "Zwolle", "Hannover", "Arnhem",
+  "Amsterdam", "Rotterdam", "Utrecht", "Den Haag", "Eindhoven",
+  "Groningen", "Zwolle", "Arnhem", "Breda", "Leiden",
 ];
 
 const LOGO_MARK = (dark: boolean) => (
   <svg viewBox="0 0 96 96" aria-hidden="true">
-    <rect width="96" height="96" rx="22" fill={dark ? "#1B3A2F" : "#F7F3EC"} />
+    <rect width="96" height="96" rx="8" fill={dark ? "#1B3A2F" : "#FFFFFF"} />
     <path
       d="M24 70V40l24-18 24 18v30"
       fill="none"
-      stroke={dark ? "#F7F3EC" : "#1B3A2F"}
+      stroke={dark ? "#FFFFFF" : "#1B3A2F"}
       strokeWidth="7"
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -305,6 +305,10 @@ export default function HomePage({ lang }: { lang: Lang }) {
             <a href="#faq">{t("nav_faq")}</a>
           </nav>
           <div className="head-actions">
+            <a className="head-phone" href="tel:+31101234567">
+              <Icon name="phone" size={17} />
+              <span>+31 (0)10 123 4567</span>
+            </a>
             <div className="lang" role="group" aria-label="Language / Taal">
               {(["nl", "en"] as Lang[]).map((l) => (
                 <Link
@@ -318,7 +322,7 @@ export default function HomePage({ lang }: { lang: Lang }) {
                 </Link>
               ))}
             </div>
-            <a className="btn btn-small" href="#lead">
+            <a className="btn btn-copper btn-small" href="#lead">
               <span>{t("nav_cta")}</span>
               <Icon name="arrow-right" size={18} className="arr" />
             </a>
@@ -331,20 +335,17 @@ export default function HomePage({ lang }: { lang: Lang }) {
         <section className="hero" id="top">
           <div className="container hero-inner">
             <div className="hero-copy">
-              <p className="badge reveal">
-                <span className="dot" aria-hidden="true" />
-                <span>{t("hero_badge")}</span>
-              </p>
-              <h1 className="reveal" dangerouslySetInnerHTML={html("hero_h1")} />
-              <p className="lead reveal">{t("hero_lead")}</p>
-              <div className="hero-ctas reveal">
+              <p className="eyebrow">{t("hero_eyebrow")}</p>
+              <h1 dangerouslySetInnerHTML={html("hero_h1")} />
+              <p className="lead">{t("hero_lead")}</p>
+              <div className="hero-ctas">
                 <a className="btn btn-copper" href="#callback">
                   <span>{t("hero_cta1")}</span>
                   <Icon name="arrow-right" size={19} className="arr" />
                 </a>
                 <a className="btn btn-ghost" href="#how">{t("hero_cta2")}</a>
               </div>
-              <ul className="ticks reveal">
+              <ul className="ticks">
                 {["tick1", "tick2", "tick3"].map((k) => (
                   <li key={k}>
                     <span className="tick-icon" aria-hidden="true">
@@ -356,30 +357,31 @@ export default function HomePage({ lang }: { lang: Lang }) {
               </ul>
             </div>
 
-            <div className="hero-side reveal">
+            <div className="hero-side">
               <figure className="hero-img">
                 <Image
-                  src="https://images.unsplash.com/photo-1534351590666-13e3e96b5017?auto=format&fit=crop&w=1400&q=80"
+                  src="https://images.unsplash.com/photo-1534351590666-13e3e96b5017?auto=format&fit=crop&w=1120&q=80"
                   alt={t("alt_hero")}
                   width={1200}
                   height={800}
                   priority
                   sizes="(max-width: 900px) 100vw, 560px"
                 />
-                <figcaption className="hero-chip">
-                  <strong>{t("chip_h")}</strong>
-                  <span>{t("chip_p")}</span>
+                <figcaption className="hero-caption">
+                  <strong>{t("chip_h")}.</strong> {t("chip_p")}
                 </figcaption>
               </figure>
             </div>
           </div>
           <div className="container">
-              <dl className="stats stats-bar reveal">
-                <div><dt>48<span>{t("stat_h")}</span></dt><dd>{t("stat1")}</dd></div>
-                <div><dt>€0</dt><dd>{t("stat2")}</dd></div>
-                <div><dt>100%</dt><dd>{t("stat3")}</dd></div>
-                <div><dt>4–8</dt><dd>{t("stat4")}</dd></div>
-              </dl>
+            <ul className="trust-bar">
+              {["trust1", "trust2", "trust3", "trust4"].map((k) => (
+                <li key={k}>
+                  <Icon name="check" size={17} />
+                  <span>{t(k)}</span>
+                </li>
+              ))}
+            </ul>
           </div>
           <div className="cities" aria-hidden="true">
             <div className="container cities-track">
@@ -424,7 +426,7 @@ export default function HomePage({ lang }: { lang: Lang }) {
                   <p className="error" role="alert">{t("mini_error")}</p>
                 )}
                 <button
-                  className="btn btn-block"
+                  className="btn btn-copper btn-block"
                   type="submit"
                   disabled={miniState === "sending" || miniState === "success"}
                 >
@@ -485,7 +487,7 @@ export default function HomePage({ lang }: { lang: Lang }) {
                 />
                 <figcaption>{t("ben_cap")}</figcaption>
               </figure>
-              <a className="btn" href="#lead">
+              <a className="btn btn-copper" href="#lead">
                 <span>{t("ben_btn")}</span>
                 <Icon name="arrow-right" size={18} className="arr" />
               </a>
@@ -589,7 +591,6 @@ export default function HomePage({ lang }: { lang: Lang }) {
                       loading="lazy"
                       sizes="(max-width: 560px) 100vw, (max-width: 1080px) 50vw, 285px"
                     />
-                    {type.tag && <span className="type-tag">{t(type.tag)}</span>}
                   </div>
                   <div className="type-body">
                     <h3 lang={lang}>{t(type.h)}</h3>
@@ -691,7 +692,7 @@ export default function HomePage({ lang }: { lang: Lang }) {
                 </select>
               </label>
               <a
-                className="btn btn-block"
+                className="btn btn-copper btn-block"
                 href="#lead"
                 onClick={prefillFromCalculator}
               >
@@ -722,8 +723,45 @@ export default function HomePage({ lang }: { lang: Lang }) {
           </div>
         </section>
 
+        {/* ============ EXAMPLES + DOCUMENTS ============ */}
+        <section className="section band" id="examples">
+          <div className="container">
+            <div className="sec-head reveal">
+              <p className="eyebrow">{t("ex_eyebrow")}</p>
+              <h2>{t("ex_h")}</h2>
+              <p className="sec-lead">{t("ex_p")}</p>
+            </div>
+            <div className="grid3">
+              {[["ex1t", "ex1d"], ["ex2t", "ex2d"], ["ex3t", "ex3d"]].map(([h, d]) => (
+                <article className="example-card reveal" key={h}>
+                  <span className="ben-icon" aria-hidden="true">
+                    <Icon name="home" size={24} />
+                  </span>
+                  <h3>{t(h)}</h3>
+                  <p>{t(d)}</p>
+                </article>
+              ))}
+            </div>
+            <div className="doc-block reveal">
+              <div>
+                <p className="eyebrow">{t("doc_eyebrow")}</p>
+                <h2>{t("doc_h")}</h2>
+                <p className="sec-lead">{t("doc_p")}</p>
+              </div>
+              <ul className="doc-list">
+                {["doc1", "doc2", "doc3"].map((k) => (
+                  <li key={k}>
+                    <Icon name="file-text" size={20} />
+                    <span>{t(k)}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+
         {/* ============ TESTIMONIALS ============ */}
-        <section className="section band" id="stories">
+        <section className="section" id="stories">
           <div className="container">
             <div className="sec-head reveal">
               <p className="eyebrow">{t("test_eyebrow")}</p>
@@ -745,13 +783,13 @@ export default function HomePage({ lang }: { lang: Lang }) {
         </section>
 
         {/* ============ FAQ ============ */}
-        <section className="section" id="faq">
+        <section className="section band" id="faq">
           <div className="container split faq-split">
             <div className="reveal faq-intro">
               <p className="eyebrow">FAQ</p>
               <h2 dangerouslySetInnerHTML={html("faq_h")} />
               <p className="lead">{t("faq_lead")}</p>
-              <a className="btn" href="#lead">
+              <a className="btn btn-copper" href="#lead">
                 <span>{t("faq_btn")}</span>
                 <Icon name="arrow-right" size={18} className="arr" />
               </a>
@@ -788,10 +826,10 @@ export default function HomePage({ lang }: { lang: Lang }) {
         <section className="section lead-section" id="lead">
           <div className="container split">
             <div className="reveal">
-              <p className="eyebrow eyebrow-light">{t("lead_eyebrow")}</p>
+              <p className="eyebrow">{t("lead_eyebrow")}</p>
               <h2 dangerouslySetInnerHTML={html("lead_h")} />
               <p className="lead">{t("lead_p")}</p>
-              <ul className="ticks ticks-light">
+              <ul className="ticks">
                 {["tick1", "tick2", "tick3"].map((k) => (
                   <li key={k}>
                     <span className="tick-icon" aria-hidden="true">
@@ -929,8 +967,16 @@ export default function HomePage({ lang }: { lang: Lang }) {
               </p>
             </div>
             <div>
-              <strong className="foot-h">{t("foot_promise")}</strong>
-              <p>{t("foot_promise_p")}</p>
+              <strong className="foot-h">{t("foot_area")}</strong>
+              <p>{t("foot_area_p")}</p>
+              <strong className="foot-h foot-h-legal">{t("foot_legal")}</strong>
+              <p>
+                <a href="#faq">{t("foot_privacy")}</a>
+                <br />
+                <a href="#faq">{t("foot_terms")}</a>
+                <br />
+                {t("foot_disclaimer")}
+              </p>
             </div>
           </div>
           <p className="foot-fine">
