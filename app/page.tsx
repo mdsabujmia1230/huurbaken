@@ -211,6 +211,7 @@ export default function Home() {
       if (json.demo) {
         console.info("[huurbaken] lead accepted in demo mode (no Supabase keys yet)");
       }
+      form.reset();
       setState("success");
     } catch {
       setState("error");
@@ -385,7 +386,7 @@ export default function Home() {
                   type="submit"
                   disabled={miniState === "sending" || miniState === "success"}
                 >
-                  <span>{t("mini_btn")}</span>
+                  <span>{miniState === "sending" ? t("sending") : miniState === "success" ? t("sent") : t("mini_btn")}</span>
                   <span className="arr" aria-hidden="true">→</span>
                 </button>
                 <p className="fine">
@@ -729,7 +730,7 @@ export default function Home() {
                 type="submit"
                 disabled={leadState === "sending" || leadState === "success"}
               >
-                <span>{t("lead_btn")}</span>
+                <span>{leadState === "sending" ? t("sending") : leadState === "success" ? t("sent") : t("lead_btn")}</span>
                 <span className="arr" aria-hidden="true">→</span>
               </button>
               <p className="fine">
