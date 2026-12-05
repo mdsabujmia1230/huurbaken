@@ -338,7 +338,7 @@ export default function HomePage({ lang }: { lang: Lang }) {
               <h1 className="reveal" dangerouslySetInnerHTML={html("hero_h1")} />
               <p className="lead reveal">{t("hero_lead")}</p>
               <div className="hero-ctas reveal">
-                <a className="btn btn-copper" href="#lead">
+                <a className="btn btn-copper" href="#callback">
                   <span>{t("hero_cta1")}</span>
                   <Icon name="arrow-right" size={19} className="arr" />
                 </a>
@@ -354,12 +354,6 @@ export default function HomePage({ lang }: { lang: Lang }) {
                   </li>
                 ))}
               </ul>
-              <dl className="stats reveal">
-                <div><dt>48<span>{t("stat_h")}</span></dt><dd>{t("stat1")}</dd></div>
-                <div><dt>€0</dt><dd>{t("stat2")}</dd></div>
-                <div><dt>100%</dt><dd>{t("stat3")}</dd></div>
-                <div><dt>4–8</dt><dd>{t("stat4")}</dd></div>
-              </dl>
             </div>
 
             <div className="hero-side reveal">
@@ -378,6 +372,14 @@ export default function HomePage({ lang }: { lang: Lang }) {
                 </figcaption>
               </figure>
             </div>
+          </div>
+          <div className="container">
+              <dl className="stats stats-bar reveal">
+                <div><dt>48<span>{t("stat_h")}</span></dt><dd>{t("stat1")}</dd></div>
+                <div><dt>€0</dt><dd>{t("stat2")}</dd></div>
+                <div><dt>100%</dt><dd>{t("stat3")}</dd></div>
+                <div><dt>4–8</dt><dd>{t("stat4")}</dd></div>
+              </dl>
           </div>
           <div className="cities" aria-hidden="true">
             <div className="container cities-track">
@@ -404,11 +406,6 @@ export default function HomePage({ lang }: { lang: Lang }) {
                 noValidate
                 onSubmit={(e) => submitLead(e, "mini_form", setMiniState)}
               >
-                <div className="mini-head">
-                  <h2>{t("mini_h")}</h2>
-                  <span className="mini-time">{t("mini_time")}</span>
-                </div>
-                <p>{t("mini_p")}</p>
                 <label>
                   <span>{t("f_name")}</span>
                   <input name="name" required autoComplete="name" placeholder={t("ph_name")} />
